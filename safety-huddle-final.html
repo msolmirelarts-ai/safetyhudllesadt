@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Safety Huddle – SADT</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root{
+  --bg:#eef2f7;
+  --white:#ffffff;
+  --surf:#f8fafc;
+  --bd:#dde3ed;
+  --bd2:#b8c4d4;
+  --focus:#1660c7;
+  --ring:rgba(22,96,199,.16);
+
+  --t1:#0c1a2e;
+  --t2:#2d3f56;
+  --t3:#64748b;
+  --t4:#9aaabb;
+
+  --blue:#1660c7;
+  --blue-d:#0f4a9e;
+  --blue-l:#e8f0fd;
+  --blue-ll:#f0f5ff;
+
+  --teal:#0d7a6e;
+  --teal-l:#e0f5f2;
+
+  --green:#15803d;
+  --green-l:#dcfce7;
+  --red:#c0190e;
+  --red-l:#fee8e8;
+  --amber:#a16207;
+  --amber-l:#fef3c7;
+  --slate:#3d5166;
+
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Plus Jakarta Sans',sans-serif;
+  --r:9px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.05);
+  --sh-md:0 2px 8px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:14px;line-height:1.6}
+
+/* ═══════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════ */
+.topbar{
+  background:linear-gradient(90deg,var(--blue-d) 0%,var(--blue) 100%);
+  color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:56px;
+  position:sticky;top:0;z-index:500;
+  box-shadow:0 2px 16px rgba(15,74,158,.4);
+}
+.topbar-brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.pulse{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:hb 2s infinite}
+@keyframes hb{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.topbar-clock{font-family:var(--mono);font-size:11px;opacity:.8}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 110px}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero{background:var(--white);border-radius:var(--r);box-shadow:var(--sh-md);overflow:hidden;margin-bottom:20px}
+.hero-band{
+  background:linear-gradient(135deg,var(--blue-d) 0%,var(--blue) 60%,#3a86e8 100%);
+  padding:26px 30px;color:#fff;position:relative;overflow:hidden;
+}
+.hero-band::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.09) 0%,transparent 70%);pointer-events:none}
+.hero-eye{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin-bottom:5px}
+.hero-h1{font-size:24px;font-weight:700;margin-bottom:3px}
+.hero-sub{font-size:13px;opacity:.72}
+.hero-body{padding:26px 30px}
+
+/* ═══════════════════════════════════════
+   TYPOGRAPHY / FIELDS
+═══════════════════════════════════════ */
+.lbl{display:block;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{
+  width:100%;background:var(--surf);border:1.5px solid var(--bd);border-radius:7px;
+  color:var(--t1);font-family:var(--sans);font-size:14px;padding:9px 12px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+  outline:none;-webkit-appearance:none;appearance:none;
+}
+input[type=date],input[type=time]{font-family:var(--mono);font-size:13px;color-scheme:light}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--ring);background:var(--white)}
+input[readonly]{background:#edf2fb;color:var(--blue);font-weight:700;font-family:var(--mono);cursor:default}
+textarea{resize:vertical;min-height:68px}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath fill='%2394a3b8' d='M0 0l5.5 7L11 0z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+
+/* ═══════════════════════════════════════
+   GRIDS
+═══════════════════════════════════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.divider{height:1px;background:var(--bd);margin:20px 0}
+
+/* ═══════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════ */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--bd);background:var(--white);color:var(--t3);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;user-select:none;transition:all .15s}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.chip input{display:none}
+
+/* ═══════════════════════════════════════
+   SECTION
+═══════════════════════════════════════ */
+.sec{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--bd);margin-bottom:16px;overflow:hidden}
+.sec-hd{display:flex;align-items:center;gap:10px;padding:13px 20px;cursor:pointer;user-select:none;background:var(--surf);border-bottom:1px solid transparent;transition:background .15s}
+.sec-hd:hover{background:#eef2f7}
+.sec.open .sec-hd{border-bottom-color:var(--bd)}
+.sec-ico{font-size:17px;min-width:26px;text-align:center}
+.sec-ttl{font-family:var(--mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--t2);flex:1}
+.badge{font-family:var(--mono);font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;border:1.5px solid;white-space:nowrap}
+.b-ok{color:var(--green);border-color:var(--green);background:var(--green-l)}
+.b-warn{color:var(--amber);border-color:var(--amber);background:var(--amber-l)}
+.b-crit{color:var(--red);border-color:var(--red);background:var(--red-l)}
+.b-info{color:var(--blue);border-color:var(--blue);background:var(--blue-l)}
+.b-teal{color:var(--teal);border-color:var(--teal);background:var(--teal-l)}
+.sec-arr{color:var(--t4);font-size:10px;transition:transform .2s}
+.sec.open .sec-arr{transform:rotate(90deg)}
+.sec-bd{display:none;padding:22px}
+.sec.open .sec-bd{display:block}
+
+/* ═══════════════════════════════════════
+   QUESTION CARD
+═══════════════════════════════════════ */
+.qcard{border:1.5px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:12px;background:var(--surf);transition:border-color .2s,box-shadow .2s,background .2s}
+.qcard:last-child{margin-bottom:0}
+.qcard.alert{border-color:var(--red);background:#fff6f6;box-shadow:0 0 0 2px rgba(192,25,14,.07)}
+.qlbl{font-size:13px;font-weight:600;color:var(--t2);margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.qnum{font-family:var(--mono);font-size:10px;color:var(--t4);min-width:20px;padding-top:2px;font-weight:400}
+
+/* ═══════════════════════════════════════
+   YES / NO
+═══════════════════════════════════════ */
+.yn{display:flex;gap:8px;margin-bottom:10px}
+.ynb{flex:1;padding:8px 10px;border-radius:6px;border:1.5px solid var(--bd);background:var(--white);color:var(--t3);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
+.ynb:hover{border-color:var(--bd2);color:var(--t2)}
+.ynb.y.on{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.ynb.n.on{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.ynb.na.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.det{display:none;margin-top:10px}
+.det.show{display:block}
+
+/* ═══════════════════════════════════════
+   ADD BUTTON & DYNAMIC ITEMS
+═══════════════════════════════════════ */
+.add-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1.5px dashed var(--bd2);background:transparent;color:var(--t3);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:8px}
+.add-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-ll)}
+.add-btn svg{width:13px;height:13px}
+
+.dyn-item{background:var(--white);border:1.5px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:10px;position:relative;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.dyn-item:last-of-type{margin-bottom:0}
+.item-del{position:absolute;top:10px;right:10px;background:transparent;border:none;color:var(--t4);cursor:pointer;font-size:15px;padding:3px 6px;border-radius:5px;transition:color .15s,background .15s;line-height:1}
+.item-del:hover{color:var(--red);background:var(--red-l)}
+.item-num{font-family:var(--mono);font-size:10px;color:var(--blue);font-weight:600;margin-bottom:10px;padding-right:24px}
+
+/* ═══════════════════════════════════════
+   TABLES
+═══════════════════════════════════════ */
+.tbl-wrap{overflow-x:auto;margin-bottom:4px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{background:var(--blue);color:#fff;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:9px 8px;text-align:center;border:1px solid var(--blue-d)}
+table.tbl th.cat{background:var(--slate);text-align:left;padding-left:12px}
+table.tbl th.total-col{background:var(--blue-d)}
+table.tbl td{border:1px solid var(--bd);padding:2px;text-align:center;vertical-align:middle}
+table.tbl td.cat-cell{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--t2);background:var(--surf);text-align:left;padding:8px 12px;white-space:nowrap}
+table.tbl td.total-cell{background:#edf2fb;font-family:var(--mono);font-weight:700;color:var(--blue);font-size:13px;padding:8px 6px}
+table.tbl td.grand-total{background:var(--blue);color:#fff;font-family:var(--mono);font-weight:700;font-size:13px;padding:9px 6px}
+table.tbl td input{background:transparent;border:none;text-align:center;font-family:var(--mono);font-size:13px;padding:7px 4px;width:100%;color:var(--t1);border-radius:4px;min-width:48px}
+table.tbl td input:focus{background:var(--white);outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
+table.tbl-alt th{background:var(--slate);border-color:#2d3f56}
+
+/* ═══════════════════════════════════════
+   EQUIPMENT CARDS
+═══════════════════════════════════════ */
+.eqgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.eqgrid{grid-template-columns:1fr}}
+.eqcard{border:1.5px solid var(--bd);border-radius:8px;padding:14px;background:var(--surf);transition:border-color .2s,background .2s}
+.eqcard.fault{border-color:var(--red);background:#fff6f6}
+.eqname{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(21,128,61,.5);flex-shrink:0;transition:all .2s}
+.dot.bad{background:var(--red);box-shadow:0 0 6px rgba(192,25,14,.5)}
+.eqdet{display:none;margin-top:10px}
+.eqdet.show{display:block}
+
+/* ═══════════════════════════════════════
+   ACTION TABLE
+═══════════════════════════════════════ */
+.atbl{width:100%;border-collapse:collapse}
+.atbl th{background:var(--surf);color:var(--t3);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:9px 10px;text-align:left;border-bottom:2px solid var(--bd)}
+.atbl td{padding:5px 5px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.atbl td input,.atbl td select{font-size:13px;padding:7px 10px}
+.del-row{background:transparent;border:none;color:var(--t4);cursor:pointer;font-size:14px;padding:4px 7px;border-radius:4px;transition:color .15s}
+.del-row:hover{color:var(--red)}
+
+/* ═══════════════════════════════════════
+   INFOBOX
+═══════════════════════════════════════ */
+.infobox{background:var(--blue-ll);border:1px solid #c3d4f7;border-radius:7px;padding:10px 14px;font-size:12px;color:var(--blue-d);margin-bottom:16px}
+
+/* ═══════════════════════════════════════
+   PARTICIPANTS
+═══════════════════════════════════════ */
+.participant-item{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--white);border:1.5px solid var(--bd);border-radius:8px;padding:12px 14px;margin-bottom:8px;position:relative;animation:fadeIn .2s ease}
+.participant-item .item-del{top:10px;right:10px}
+@media(max-width:480px){.participant-item{grid-template-columns:1fr}}
+
+/* ═══════════════════════════════════════
+   BOTTOM BAR
+═══════════════════════════════════════ */
+.bot{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--bd);padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:400;box-shadow:0 -2px 16px rgba(0,0,0,.07)}
+.bot-info{font-family:var(--mono);font-size:11px;color:var(--t3)}
+.bot-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-ghost{padding:8px 16px;border-radius:7px;border:1.5px solid var(--bd);background:transparent;color:var(--t3);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-pri{padding:9px 22px;border-radius:7px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(22,96,199,.3)}
+.btn-pri:hover{background:var(--blue-d);border-color:var(--blue-d)}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast{position:fixed;top:68px;right:20px;background:var(--green);color:#fff;border-radius:8px;padding:12px 20px;font-family:var(--mono);font-size:12px;box-shadow:0 4px 20px rgba(21,128,61,.35);opacity:0;transform:translateY(-10px);transition:all .3s;z-index:600;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ═══════════════════════════════════════
+   PRINT
+═══════════════════════════════════════ */
+@media print{
+  .topbar,.bot{display:none!important}
+  .sec{box-shadow:none;break-inside:avoid;border:1px solid #ccc}
+  .sec-bd{display:block!important}
+  body{background:white}
+  .wrap{padding:10px;max-width:100%}
+  .qcard,.dyn-item,.eqcard,.participant-item{background:white;border:1px solid #ccc}
+  .add-btn,.item-del,.del-row{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     TOP BAR
+════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-brand"><span class="pulse"></span>Safety Huddle — SADT</div>
+  <div class="topbar-clock" id="clock">—</div>
+</header>
+
+<div class="toast" id="toast">✓ Huddle registrado com sucesso</div>
+
+<div class="wrap">
+
+<!-- ════════════════════════════════════
+     IDENTIFICAÇÃO
+════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-band">
+    <div class="hero-eye">Hospital / Clínica — Serviço de Diagnóstico por Imagem</div>
+    <div class="hero-h1">Formulário Safety Huddle</div>
+    <div class="hero-sub">Preencha no início do plantão. Todos os campos são obrigatórios.</div>
+  </div>
+  <div class="hero-body">
+
+    <div class="g3" style="margin-bottom:14px">
+      <div class="field"><label class="lbl">Data</label><input type="date" id="f-data"></div>
+      <div class="field"><label class="lbl">Hora início</label><input type="time" id="f-hora"></div>
+      <div class="field">
+        <label class="lbl">Plantão</label>
+        <select id="f-plantao">
+          <option value="">Selecione…</option>
+          <option>Matutino</option><option>Vespertino</option><option>Noturno</option>
+          <option>12h – Diurno</option><option>12h – Noturno</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:20px">
+      <label class="lbl">Líder do Huddle</label>
+      <input type="text" id="f-lider" placeholder="Nome completo do responsável">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PARTICIPANTES -->
+    <label class="lbl" style="margin-bottom:10px">Participantes do Huddle</label>
+    <div id="participants-list"></div>
+    <button class="add-btn" onclick="addParticipant()">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+      Adicionar participante
+    </button>
+
+    <div class="divider"></div>
+
+    <div class="field" style="margin-bottom:16px">
+      <label class="lbl" style="margin-bottom:8px">Setor avaliado</label>
+      <div class="chips"><label class="chip"><input type="checkbox" value="SADT"> 🏥 SADT</label></div>
+    </div>
+    <div class="field">
+      <label class="lbl" style="margin-bottom:8px">Fluxos do dia</label>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" value="eletivo"> Eletivos</label>
+        <label class="chip"><input type="checkbox" value="emergencia"> Emergência</label>
+        <label class="chip"><input type="checkbox" value="internados"> Internados</label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     DEMANDAS DO DIA
+════════════════════════════════════ -->
+<div class="sec open" id="s-demanda">
+  <div class="sec-hd" onclick="tog('s-demanda')">
+    <span class="sec-ico">📋</span>
+    <span class="sec-ttl">Demandas do Dia</span>
+    <span class="badge b-info">PRODUÇÃO</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <!-- ELETIVOS -->
+    <label class="lbl" style="margin-bottom:8px">Exames Eletivos</label>
+    <div class="tbl-wrap" style="margin-bottom:18px">
+      <table class="tbl" id="tbl-eletivo">
+        <thead><tr>
+          <th>USG</th><th>TC</th><th>RNM</th><th>ECO</th>
+          <th>HOLTER</th><th>MAPA</th><th>RX</th><th>BIÓPSIAS</th>
+          <th class="total-col">TOTAL</th>
+        </tr></thead>
+        <tbody><tr>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="eletivo"></td>
+          <td class="total-cell" id="tot-eletivo">—</td>
+        </tr></tbody>
+      </table>
+    </div>
+
+    <!-- INTERNOS -->
+    <label class="lbl" style="margin-bottom:8px">Exames Internos</label>
+    <div class="tbl-wrap" style="margin-bottom:18px">
+      <table class="tbl" id="tbl-interno">
+        <thead><tr>
+          <th>USG</th><th>TC</th><th>RNM</th><th>ECO</th>
+          <th>HOLTER</th><th>MAPA</th><th>RX</th><th>BIÓPSIAS</th>
+          <th class="total-col">TOTAL</th>
+        </tr></thead>
+        <tbody><tr>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="interno"></td>
+          <td class="total-cell" id="tot-interno">—</td>
+        </tr></tbody>
+      </table>
+    </div>
+
+    <!-- CHECK-UP -->
+    <label class="lbl" style="margin-bottom:8px">Exames Check-up</label>
+    <div class="tbl-wrap" style="margin-bottom:20px">
+      <table class="tbl" id="tbl-checkup">
+        <thead><tr>
+          <th>USG</th><th>TC</th><th>RNM</th><th>ECO</th>
+          <th>HOLTER</th><th>MAPA</th><th>RX</th><th>BIÓPSIAS</th>
+          <th class="total-col">TOTAL</th>
+        </tr></thead>
+        <tbody><tr>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td><input type="number" min="0" placeholder="—" class="row-input" data-table="checkup"></td>
+          <td class="total-cell" id="tot-checkup">—</td>
+        </tr></tbody>
+      </table>
+    </div>
+
+    <!-- APARELHOS -->
+    <label class="lbl" style="margin-bottom:8px">Aparelhos Disponíveis</label>
+    <div class="g2" style="max-width:300px">
+      <div class="field"><label class="lbl">Holter</label><input type="number" min="0" placeholder="Qtd."></div>
+      <div class="field"><label class="lbl">MAPA</label><input type="number" min="0" placeholder="Qtd."></div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     RETROSPECTIVA — TABELA CONSOLIDADA
+════════════════════════════════════ -->
+<div class="sec open" id="s-retro-tab">
+  <div class="sec-hd" onclick="tog('s-retro-tab')">
+    <span class="sec-ico">📊</span>
+    <span class="sec-ttl">Retrospectiva – Produção 24h por Modalidade</span>
+    <span class="badge b-teal">CONSOLIDADO</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <div class="tbl-wrap" style="margin-bottom:18px">
+      <table class="tbl" id="tbl-retro">
+        <thead>
+          <tr>
+            <th class="cat">Categoria</th>
+            <th>USG</th><th>TC</th><th>RNM</th><th>ECO</th>
+            <th>Holter</th><th>MAPA</th><th>RX</th><th>Biópsias</th>
+            <th class="total-col">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cat-cell">Eletivo</td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="0"></td>
+            <td class="total-cell" id="rtr-0">—</td>
+          </tr>
+          <tr>
+            <td class="cat-cell">Check-up</td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="1"></td>
+            <td class="total-cell" id="rtr-1">—</td>
+          </tr>
+          <tr>
+            <td class="cat-cell">Urgência</td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="2"></td>
+            <td class="total-cell" id="rtr-2">—</td>
+          </tr>
+          <tr>
+            <td class="cat-cell">Internos</td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td><input type="number" min="0" placeholder="—" class="retro-inp" data-row="3"></td>
+            <td class="total-cell" id="rtr-3">—</td>
+          </tr>
+          <tr id="grand-row">
+            <td class="cat-cell" style="font-family:var(--mono);font-weight:700;color:var(--blue)">TOTAL GERAL</td>
+            <td class="grand-total" id="gt-0">—</td>
+            <td class="grand-total" id="gt-1">—</td>
+            <td class="grand-total" id="gt-2">—</td>
+            <td class="grand-total" id="gt-3">—</td>
+            <td class="grand-total" id="gt-4">—</td>
+            <td class="grand-total" id="gt-5">—</td>
+            <td class="grand-total" id="gt-6">—</td>
+            <td class="grand-total" id="gt-7">—</td>
+            <td class="grand-total" id="gt-all" style="background:#0f4a9e">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="g2" style="margin-bottom:20px">
+      <div class="field"><label class="lbl">Total acumulado até (data)</label><input type="date"></div>
+      <div class="field"><label class="lbl">Média / dia</label><input type="text" placeholder="Ex: 52 exames/dia"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="lbl" style="margin-bottom:10px">Total de exames mensal</label>
+    <div class="tbl-wrap" style="margin-bottom:8px">
+      <table class="tbl tbl-alt">
+        <thead><tr><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th></tr></thead>
+        <tbody><tr>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl tbl-alt">
+        <thead><tr><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th></tr></thead>
+        <tbody><tr>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+          <td><input type="text" placeholder="—"></td><td><input type="text" placeholder="—"></td>
+        </tr></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     RETROSPECTIVA — PERGUNTAS
+════════════════════════════════════ -->
+<div class="sec open" id="s-retro">
+  <div class="sec-hd" onclick="tog('s-retro')">
+    <span class="sec-ico">🔍</span>
+    <span class="sec-ttl">Retrospectiva – Ocorrências 24h SADT</span>
+    <span class="badge b-ok" id="b-retro">SEM OCORRÊNCIAS</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <!-- Q1 -->
+    <div class="qcard" id="q1">
+      <div class="qlbl"><span class="qnum">01</span>Houve registro de evento adverso, incidente ou near miss relacionado a exames, preparo, contraste ou fluxo de pacientes?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d1','q1',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d1','q1',false)">NÃO</button>
+      </div>
+      <div class="det" id="d1">
+        <div id="list-q1"></div>
+        <button class="add-btn" onclick="addTextItem('list-q1','Descrição do evento, setor e impacto…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar ocorrência
+        </button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="qcard" id="q2">
+      <div class="qlbl"><span class="qnum">02</span>Há pacientes críticos ou instáveis aguardando exames no SADT (emergência, UTI, pós-operatório)?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d2','q2',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d2','q2',false)">NÃO</button>
+      </div>
+      <div class="det" id="d2">
+        <div id="list-q2"></div>
+        <button class="add-btn" onclick="addTextItem('list-q2','Situação, exame pendente, setor…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar paciente
+        </button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="qcard" id="q3">
+      <div class="qlbl"><span class="qnum">03</span>Alguma dúvida, inconsistência ou erro na identificação do paciente antes ou durante o exame?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d3','q3',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d3','q3',false)">NÃO</button>
+      </div>
+      <div class="det" id="d3">
+        <div id="list-q3"></div>
+        <button class="add-btn" onclick="addTextItem('list-q3','Descreva paciente, setor e tipo de inconsistência…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar ocorrência
+        </button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="qcard" id="q4">
+      <div class="qlbl"><span class="qnum">04</span>Houve atrasos que impactaram o atendimento clínico (emergência, coleta urgente, exames para decisão terapêutica)?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d4','q4',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d4','q4',false)">NÃO</button>
+      </div>
+      <div class="det" id="d4">
+        <div id="list-q4"></div>
+        <button class="add-btn" onclick="addTextItem('list-q4','Motivo do atraso, exame afetado e impacto…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar atraso
+        </button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="qcard" id="q5">
+      <div class="qlbl"><span class="qnum">05</span>Algum exame precisou ser repetido (retrabalho) por falha técnica, preparo inadequado, movimentação, erro de solicitação ou processamento?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d5','q5',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d5','q5',false)">NÃO</button>
+      </div>
+      <div class="det" id="d5">
+        <div id="list-q5"></div>
+        <button class="add-btn" onclick="addTextItem('list-q5','Exame repetido e causa provável…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar retrabalho
+        </button>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="qcard" id="q6">
+      <div class="qlbl"><span class="qnum">06</span>Ocorreu falha de comunicação entre setores (recepção, enfermagem, emergência, internação, laboratório, radiologia)?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d6','q6',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d6','q6',false)">NÃO</button>
+      </div>
+      <div class="det" id="d6">
+        <div id="list-q6"></div>
+        <button class="add-btn" onclick="addTextItem('list-q6','Setores envolvidos e natureza da falha…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar falha
+        </button>
+      </div>
+    </div>
+
+    <!-- Q7 — Pendentes noturno -->
+    <div class="qcard" id="q7">
+      <div class="qlbl"><span class="qnum">07</span>Existem exames pendentes oriundos do período noturno?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d7','q7',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d7','q7',false)">NÃO</button>
+      </div>
+      <div class="det" id="d7">
+        <div id="list-q7"></div>
+        <button class="add-btn" onclick="addPendingExam()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar exame pendente
+        </button>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="qcard">
+      <div class="qlbl"><span class="qnum">08</span>Quantos exames foram realizados no período noturno?</div>
+      <div style="max-width:260px">
+        <label class="lbl">Número total de exames</label>
+        <input type="number" min="0" placeholder="Ex: 18">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     EQUIPAMENTOS
+════════════════════════════════════ -->
+<div class="sec open" id="s-equip">
+  <div class="sec-hd" onclick="tog('s-equip')">
+    <span class="sec-ico">⚙️</span>
+    <span class="sec-ttl">Equipamentos e Infraestrutura</span>
+    <span class="badge b-ok" id="b-equip">OPERACIONAL</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+    <div class="infobox">Selecione <strong>NÃO</strong> para expandir campos de detalhamento de cada equipamento.</div>
+    <div class="eqgrid" id="eq-grid">
+
+      <!-- TC -->
+      <div class="eqcard" id="eq-tc">
+        <div class="eqname">TC – Tomografia <span class="dot" id="dot-tc"></span></div>
+        <div class="yn">
+          <button class="ynb y" onclick="eqSet('tc',true)">OK</button>
+          <button class="ynb n" onclick="eqSet('tc',false)">NÃO</button>
+        </div>
+        <div class="eqdet" id="ef-tc">
+          <div id="list-tc"></div>
+          <button class="add-btn" onclick="addEquipFault('list-tc')">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            Adicionar registro de falha
+          </button>
+        </div>
+      </div>
+
+      <!-- RNM -->
+      <div class="eqcard" id="eq-rnm">
+        <div class="eqname">RNM – Ressonância <span class="dot" id="dot-rnm"></span></div>
+        <div class="yn">
+          <button class="ynb y" onclick="eqSet('rnm',true)">OK</button>
+          <button class="ynb n" onclick="eqSet('rnm',false)">NÃO</button>
+        </div>
+        <div class="eqdet" id="ef-rnm">
+          <div id="list-rnm"></div>
+          <button class="add-btn" onclick="addEquipFault('list-rnm')">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            Adicionar registro de falha
+          </button>
+        </div>
+      </div>
+
+      <!-- RX -->
+      <div class="eqcard" id="eq-rx">
+        <div class="eqname">RX – Raio-X <span class="dot" id="dot-rx"></span></div>
+        <div class="yn">
+          <button class="ynb y" onclick="eqSet('rx',true)">OK</button>
+          <button class="ynb n" onclick="eqSet('rx',false)">NÃO</button>
+        </div>
+        <div class="eqdet" id="ef-rx">
+          <div id="list-rx"></div>
+          <button class="add-btn" onclick="addEquipFault('list-rx')">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            Adicionar registro de falha
+          </button>
+        </div>
+      </div>
+
+      <!-- USG -->
+      <div class="eqcard" id="eq-usg">
+        <div class="eqname">USG – Ultrassonografia <span class="dot" id="dot-usg"></span></div>
+        <div class="yn">
+          <button class="ynb y" onclick="eqSet('usg',true)">OK</button>
+          <button class="ynb n" onclick="eqSet('usg',false)">NÃO</button>
+        </div>
+        <div class="eqdet" id="ef-usg">
+          <div id="list-usg"></div>
+          <button class="add-btn" onclick="addEquipFault('list-usg')">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            Adicionar registro de falha
+          </button>
+        </div>
+      </div>
+
+      <!-- ECO -->
+      <div class="eqcard" id="eq-eco">
+        <div class="eqname">ECO – Ecocardiograma <span class="dot" id="dot-eco"></span></div>
+        <div class="yn">
+          <button class="ynb y" onclick="eqSet('eco',true)">OK</button>
+          <button class="ynb n" onclick="eqSet('eco',false)">NÃO</button>
+        </div>
+        <div class="eqdet" id="ef-eco">
+          <div id="list-eco"></div>
+          <button class="add-btn" onclick="addEquipFault('list-eco')">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            Adicionar registro de falha
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Manutenção -->
+    <div class="qcard" id="q-manut">
+      <div class="qlbl"><span class="qnum">09</span>Há manutenção programada ou falha intermitente hoje?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-manut','q-manut',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-manut','q-manut',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-manut">
+        <div id="list-manut"></div>
+        <button class="add-btn" onclick="addMaintenanceItem()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar manutenção
+        </button>
+      </div>
+    </div>
+
+    <!-- PACS -->
+    <div class="qcard" id="q-pacs">
+      <div class="qlbl"><span class="qnum">10</span>Sistemas PACS / WEBRIS estão estáveis?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-pacs','q-pacs',false)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-pacs','q-pacs',true)">NÃO</button>
+      </div>
+      <div class="det" id="d-pacs">
+        <div id="list-pacs"></div>
+        <button class="add-btn" onclick="addPacsItem()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar instabilidade
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     EQUIPE
+════════════════════════════════════ -->
+<div class="sec open" id="s-equipe">
+  <div class="sec-hd" onclick="tog('s-equipe')">
+    <span class="sec-ico">👥</span>
+    <span class="sec-ttl">Equipe</span>
+    <span class="badge b-ok" id="b-equipe">ESCALA OK</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+    <div class="qcard" id="q-esc">
+      <div class="qlbl"><span class="qnum">11</span>A escala está completa?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-esc','q-esc',false)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-esc','q-esc',true)">NÃO</button>
+      </div>
+      <div class="det" id="d-esc">
+        <div class="qcard" style="margin-bottom:12px;background:#fffdf0;border-color:var(--amber)">
+          <div class="qlbl" style="margin-bottom:10px"><span class="qnum">↳</span>O impacto assistencial é relevante?</div>
+          <div class="yn">
+            <button class="ynb y" onclick="setYN(this,'d-esc-imp','',true)">SIM</button>
+            <button class="ynb n" onclick="setYN(this,'d-esc-imp','',false)">NÃO</button>
+          </div>
+          <div class="det" id="d-esc-imp">
+            <div id="list-esc"></div>
+            <button class="add-btn" onclick="addEscalaItem()">
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+              Adicionar contingência
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     SEGURANÇA DO PACIENTE
+════════════════════════════════════ -->
+<div class="sec open" id="s-seg">
+  <div class="sec-hd" onclick="tog('s-seg')">
+    <span class="sec-ico">🛡️</span>
+    <span class="sec-ttl">Segurança do Paciente</span>
+    <span class="badge b-ok" id="b-seg">CONFORME</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <div class="qcard" id="q-meta1">
+      <div class="qlbl"><span class="qnum">12</span>Os identificadores obrigatórios estão sendo aplicados e conferidos na entrada do paciente no setor e antes da sala de exame? <em style="font-size:11px;color:var(--blue);font-weight:400">(Meta 1 – Identificação do Paciente)</em></div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-meta1','q-meta1',false)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-meta1','q-meta1',true)">NÃO</button>
+      </div>
+      <div class="det" id="d-meta1">
+        <div id="list-meta1"></div>
+        <button class="add-btn" onclick="addTextItem('list-meta1','Setor e não conformidade identificada…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar não conformidade
+        </button>
+      </div>
+    </div>
+
+    <div class="qcard" id="q-queda">
+      <div class="qlbl"><span class="qnum">13</span>Os identificadores de risco de queda estão sendo aplicados e conferidos na entrada do setor e antes da sala de exame?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-queda','q-queda',false)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-queda','q-queda',true)">NÃO</button>
+      </div>
+      <div class="det" id="d-queda">
+        <div id="list-queda"></div>
+        <button class="add-btn" onclick="addTextItem('list-queda','Setor e não conformidade identificada…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar não conformidade
+        </button>
+      </div>
+    </div>
+
+    <div class="qcard" id="q-termo">
+      <div class="qlbl"><span class="qnum">14</span>Existe termo de consentimento específico pendente de assinatura para exames do SADT (contraste, sedação, biópsia, punção, RX contrastado)?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-termo','q-termo',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-termo','q-termo',false)">NÃO</button>
+        <button class="ynb na" onclick="setNA(this,'d-termo','q-termo')" style="flex:.7;font-size:10px">N/A</button>
+      </div>
+      <div class="det" id="d-termo">
+        <div id="list-termo"></div>
+        <button class="add-btn" onclick="addTextItem('list-termo','Setor, exame e tipo de termo pendente…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar termo pendente
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     COMUNICAÇÃO E FLUXOS
+════════════════════════════════════ -->
+<div class="sec open" id="s-com">
+  <div class="sec-hd" onclick="tog('s-com')">
+    <span class="sec-ico">📡</span>
+    <span class="sec-ttl">Comunicação e Fluxos</span>
+    <span class="badge b-info">VERIFICAR</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <div class="qcard" id="q-urg">
+      <div class="qlbl"><span class="qnum">15</span>Há exames prioritários / urgentes já sinalizados?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-urg','q-urg',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-urg','q-urg',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-urg">
+        <div id="list-urg"></div>
+        <button class="add-btn" onclick="addUrgentExam()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar exame urgente
+        </button>
+      </div>
+    </div>
+
+    <div class="qcard" id="q-info">
+      <div class="qlbl"><span class="qnum">16</span>Alguma informação crítica precisa ser repassada às equipes médicas / enfermagem?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-info','q-info',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-info','q-info',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-info">
+        <div id="list-info"></div>
+        <button class="add-btn" onclick="addTextItem('list-info','Informação, destinatário e equipe…')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar informação
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     PACIENTES CRÍTICOS
+════════════════════════════════════ -->
+<div class="sec open" id="s-pcrit">
+  <div class="sec-hd" onclick="tog('s-pcrit')">
+    <span class="sec-ico">🚨</span>
+    <span class="sec-ttl">Pacientes Críticos</span>
+    <span class="badge b-warn">ATENÇÃO</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <div class="qcard" id="q-crit">
+      <div class="qlbl"><span class="qnum">17</span>Pacientes críticos foram identificados e antecipados pela equipe?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-crit','q-crit',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-crit','q-crit',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-crit">
+        <div id="list-crit"></div>
+        <button class="add-btn" onclick="addCriticalPatient('list-crit')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar paciente crítico
+        </button>
+      </div>
+    </div>
+
+    <div class="qcard" id="q-prep">
+      <div class="qlbl"><span class="qnum">18</span>Algum paciente necessita preparação especial (mobilidade reduzida, sedação, monitorização)?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-prep','q-prep',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-prep','q-prep',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-prep">
+        <div id="list-prep"></div>
+        <button class="add-btn" onclick="addCriticalPatient('list-prep')">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar paciente
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     PLANO DE AÇÃO
+════════════════════════════════════ -->
+<div class="sec open" id="s-plano">
+  <div class="sec-hd" onclick="tog('s-plano')">
+    <span class="sec-ico">✅</span>
+    <span class="sec-ttl">Plano de Ação</span>
+    <span class="badge b-info">PENDÊNCIAS</span>
+    <span class="sec-arr">▶</span>
+  </div>
+  <div class="sec-bd">
+
+    <div class="qcard" id="q-plano">
+      <div class="qlbl"><span class="qnum">19</span>Houve necessidade de definir ações imediatas?</div>
+      <div class="yn">
+        <button class="ynb y" onclick="setYN(this,'d-plano','q-plano',true)">SIM</button>
+        <button class="ynb n" onclick="setYN(this,'d-plano','q-plano',false)">NÃO</button>
+      </div>
+      <div class="det" id="d-plano">
+        <div style="overflow-x:auto">
+          <table class="atbl">
+            <thead><tr>
+              <th style="width:35%">Ação</th>
+              <th style="width:22%">Responsável</th>
+              <th style="width:15%">Prazo</th>
+              <th style="width:21%">Status</th>
+              <th style="width:7%"></th>
+            </tr></thead>
+            <tbody id="action-body">
+              <tr>
+                <td><input type="text" placeholder="Descreva a ação…"></td>
+                <td><input type="text" placeholder="Nome"></td>
+                <td><input type="text" placeholder="08:30"></td>
+                <td><select><option value="aberto">🔴 Aberto</option><option value="andamento">🟡 Em andamento</option><option value="resolvido">🟢 Resolvido</option></select></td>
+                <td><button class="del-row" onclick="delActionRow(this)" title="Remover">✕</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="add-btn" onclick="addActionRow()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+          Adicionar ação
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="field">
+      <label class="lbl">Observações gerais / passagem de plantão</label>
+      <textarea placeholder="Registro livre — informações relevantes para o próximo turno…" style="min-height:90px"></textarea>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+
+<!-- BOTTOM BAR -->
+<div class="bot">
+  <div class="bot-info" id="bot-info">Formulário em preenchimento</div>
+  <div class="bot-btns">
+    <button class="btn-ghost" onclick="window.print()">🖨️ Imprimir</button>
+    <button class="btn-ghost" onclick="savePDF()">💾 Salvar como PDF</button>
+    <button class="btn-ghost" onclick="if(confirm('Limpar todo o formulário?'))location.reload()">↺ Limpar</button>
+    <button class="btn-pri" onclick="salvar()">Registrar Huddle ✓</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+/* ── Clock ── */
+(function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.toLocaleDateString('pt-BR')+' — '+n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(tick,1000);
+})();
+
+/* ── Auto-fill ── */
+const _n=new Date();
+document.getElementById('f-data').value=_n.toISOString().slice(0,10);
+document.getElementById('f-hora').value=_n.toTimeString().slice(0,5);
+
+/* ── Section toggle ── */
+function tog(id){document.getElementById(id).classList.toggle('open')}
+
+/* ── Chips ── */
+document.querySelectorAll('.chip').forEach(c=>{
+  const i=c.querySelector('input');
+  i.addEventListener('change',()=>c.classList.toggle('on',i.checked));
+});
+
+/* ── YES/NO ── */
+function setYN(btn,detId,cardId,show){
+  btn.closest('.yn').querySelectorAll('.ynb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(detId) document.getElementById(detId).classList.toggle('show',show);
+  if(cardId) document.getElementById(cardId)?.classList.toggle('alert',show);
+}
+function setNA(btn,detId,cardId){
+  btn.closest('.yn').querySelectorAll('.ynb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(detId) document.getElementById(detId).classList.remove('show');
+  if(cardId) document.getElementById(cardId)?.classList.remove('alert');
+}
+
+/* ══════════════════════════════════════════
+   PARTICIPANTS
+══════════════════════════════════════════ */
+let pCount=0;
+const FUNCOES=['Enfermeiro','Técnico de Enfermagem','Enfermeiro Rotina','Supervisão SADT','Técnico de Radiologia','Atendimento','Concierge'];
+
+function addParticipant(){
+  pCount++;
+  const div=document.createElement('div');
+  div.className='participant-item';
+  div.id='p-'+pCount;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('p-${pCount}').remove()" title="Remover">✕</button>
+    <div class="field">
+      <label class="lbl">Nome</label>
+      <input type="text" placeholder="Nome completo">
+    </div>
+    <div class="field">
+      <label class="lbl">Função</label>
+      <select>
+        <option value="">Selecione…</option>
+        ${FUNCOES.map(f=>`<option>${f}</option>`).join('')}
+        <option value="outro">Outro</option>
+      </select>
+    </div>`;
+  document.getElementById('participants-list').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   GENERIC TEXT ADD (textarea)
+══════════════════════════════════════════ */
+let gCount=0;
+function addTextItem(listId,placeholder){
+  gCount++;
+  const id='gi-'+gCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <label class="lbl" style="padding-right:24px">Registro</label>
+    <textarea placeholder="${placeholder}" style="min-height:60px"></textarea>`;
+  document.getElementById(listId).appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   PENDING EXAMS (noturno)
+══════════════════════════════════════════ */
+let peCount=0;
+function addPendingExam(){
+  peCount++;
+  const id='pe-'+peCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="item-num">Exame pendente #${peCount}</div>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="field"><label class="lbl">Nome do paciente</label><input type="text" placeholder="Nome completo"></div>
+      <div class="field"><label class="lbl">Setor de origem</label><input type="text" placeholder="UTI, PS, Enfermaria…"></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Responsável do setor de origem</label><input type="text" placeholder="Nome / cargo"></div>
+      <div class="field"><label class="lbl">Responsável SADT que recebeu</label><input type="text" placeholder="Nome / cargo"></div>
+    </div>`;
+  document.getElementById('list-q7').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   EQUIPMENT FAULT
+══════════════════════════════════════════ */
+let efCount=0;
+function addEquipFault(listId){
+  efCount++;
+  const id='ef-item-'+efCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="field"><label class="lbl">Motivo da falha</label><input type="text" placeholder="Descreva o problema…"></div>
+      <div class="field"><label class="lbl">Solução adotada</label><input type="text" placeholder="O que foi feito…"></div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Responsável pela abertura do chamado</label><input type="text" placeholder="Nome / cargo"></div>
+      <div class="field"><label class="lbl">Nº / registro do chamado</label><input type="text" placeholder="Número ou código"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label class="lbl">Previsão de reparo</label><input type="text" placeholder="Data / hora estimada" style="max-width:220px"></div>`;
+  document.getElementById(listId).appendChild(div);
+}
+
+/* ── Equipment toggle ── */
+function eqSet(id,ok){
+  const card=document.getElementById('eq-'+id);
+  const dot=document.getElementById('dot-'+id);
+  const det=document.getElementById('ef-'+id);
+  card.querySelector('.yn').querySelectorAll('.ynb').forEach(b=>b.classList.remove('on'));
+  card.querySelector('.yn').querySelectorAll('.ynb')[ok?0:1].classList.add('on');
+  dot.classList.toggle('bad',!ok);
+  card.classList.toggle('fault',!ok);
+  det.classList.toggle('show',!ok);
+  const bad=document.querySelectorAll('.dot.bad').length>0;
+  const b=document.getElementById('b-equip');
+  b.textContent=bad?'FALHA DETECTADA':'OPERACIONAL';
+  b.className='badge '+(bad?'b-crit':'b-ok');
+}
+
+/* ══════════════════════════════════════════
+   MAINTENANCE
+══════════════════════════════════════════ */
+let mCount=0;
+function addMaintenanceItem(){
+  mCount++;
+  const id='m-'+mCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="g2">
+      <div class="field"><label class="lbl">Equipamento</label><input type="text" placeholder="Qual equipamento?"></div>
+      <div class="field"><label class="lbl">Previsão de reparo</label><input type="text" placeholder="Data / hora estimada"></div>
+    </div>`;
+  document.getElementById('list-manut').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   PACS
+══════════════════════════════════════════ */
+let pacsCount=0;
+function addPacsItem(){
+  pacsCount++;
+  const id='pacs-'+pacsCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="g2">
+      <div class="field"><label class="lbl">Motivo da instabilidade</label><input type="text" placeholder="Descreva…"></div>
+      <div class="field"><label class="lbl">Previsão de normalização</label><input type="text" placeholder="Data / hora estimada"></div>
+    </div>`;
+  document.getElementById('list-pacs').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   ESCALA
+══════════════════════════════════════════ */
+let escCount=0;
+function addEscalaItem(){
+  escCount++;
+  const id='esc-'+escCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="field"><label class="lbl">Funções / setores descobertos</label><input type="text" placeholder="Qual função ou setor?"></div>
+      <div class="field">
+        <label class="lbl">Impacto assistencial</label>
+        <select><option value="">Selecione…</option><option>Impacto crítico</option><option>Impacto moderado</option><option>Equipe absorve</option></select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Contingência adotada</label><input type="text" placeholder="Remanejamento, chamado, plantão extra…"></div>
+      <div class="field"><label class="lbl">Remanejamento / detalhe</label><input type="text" placeholder="Descreva a solução…"></div>
+    </div>`;
+  document.getElementById('list-esc').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   URGENT EXAMS
+══════════════════════════════════════════ */
+let urgCount=0;
+function addUrgentExam(){
+  urgCount++;
+  const id='urg-'+urgCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="item-num">Exame urgente #${urgCount}</div>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="field"><label class="lbl">Exame(s) / paciente(s)</label><textarea placeholder="Quais exames, quais pacientes…" style="min-height:56px"></textarea></div>
+      <div>
+        <div class="field"><label class="lbl">Setor de origem</label><input type="text" placeholder="UTI, PS, Enfermaria…"></div>
+        <div class="field"><label class="lbl">Profissional que sinalizou</label><input type="text" placeholder="Nome / cargo"></div>
+      </div>
+    </div>`;
+  document.getElementById('list-urg').appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   CRITICAL PATIENTS
+══════════════════════════════════════════ */
+let cpCount=0;
+function addCriticalPatient(listId){
+  cpCount++;
+  const id='cp-'+cpCount;
+  const div=document.createElement('div');
+  div.className='dyn-item';div.id=id;
+  div.innerHTML=`
+    <button class="item-del" onclick="document.getElementById('${id}').remove()" title="Remover">✕</button>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="field"><label class="lbl">Setor de origem</label><input type="text" placeholder="UTI, PS, Bloco…"></div>
+      <div class="field"><label class="lbl">Profissional responsável</label><input type="text" placeholder="Nome / cargo"></div>
+    </div>
+    <div class="field"><label class="lbl">Situação clínica / exame / cuidados especiais</label><textarea placeholder="Condição, exame solicitado, preparação necessária…" style="min-height:56px"></textarea></div>`;
+  document.getElementById(listId).appendChild(div);
+}
+
+/* ══════════════════════════════════════════
+   ACTION TABLE
+══════════════════════════════════════════ */
+function addActionRow(){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input type="text" placeholder="Descreva a ação…"></td>
+    <td><input type="text" placeholder="Nome"></td>
+    <td><input type="text" placeholder="08:30"></td>
+    <td><select><option value="aberto">🔴 Aberto</option><option value="andamento">🟡 Em andamento</option><option value="resolvido">🟢 Resolvido</option></select></td>
+    <td><button class="del-row" onclick="delActionRow(this)" title="Remover">✕</button></td>`;
+  document.getElementById('action-body').appendChild(tr);
+}
+function delActionRow(btn){
+  const rows=document.getElementById('action-body').querySelectorAll('tr');
+  if(rows.length>1) btn.closest('tr').remove();
+}
+
+/* ══════════════════════════════════════════
+   TOTALS — simple row tables (eletivo/interno/checkup)
+══════════════════════════════════════════ */
+function calcRowTotal(tableName){
+  const inputs=document.querySelectorAll(`[data-table="${tableName}"]`);
+  const sum=Array.from(inputs).reduce((a,i)=>a+(parseInt(i.value)||0),0);
+  document.getElementById('tot-'+tableName).textContent=sum||'—';
+}
+document.querySelectorAll('.row-input').forEach(inp=>{
+  inp.addEventListener('input',()=>calcRowTotal(inp.dataset.table));
+});
+
+/* ══════════════════════════════════════════
+   TOTALS — retrospectiva matrix
+══════════════════════════════════════════ */
+function calcRetro(){
+  const inputs=document.querySelectorAll('.retro-inp');
+  // row totals (4 rows, 8 cols each)
+  for(let r=0;r<4;r++){
+    const rowInps=document.querySelectorAll(`.retro-inp[data-row="${r}"]`);
+    const sum=Array.from(rowInps).reduce((a,i)=>a+(parseInt(i.value)||0),0);
+    document.getElementById('rtr-'+r).textContent=sum||'—';
+  }
+  // col totals (8 cols)
+  const allRows=document.querySelectorAll('#tbl-retro tbody tr:not(#grand-row)');
+  for(let c=0;c<8;c++){
+    let sum=0;
+    allRows.forEach(row=>{
+      const inp=row.querySelectorAll('td input')[c];
+      if(inp) sum+=parseInt(inp.value)||0;
+    });
+    document.getElementById('gt-'+c).textContent=sum||'—';
+  }
+  // grand total
+  let grand=0;
+  document.querySelectorAll('.retro-inp').forEach(i=>grand+=parseInt(i.value)||0);
+  document.getElementById('gt-all').textContent=grand||'—';
+}
+document.querySelectorAll('.retro-inp').forEach(inp=>inp.addEventListener('input',calcRetro));
+
+/* ══════════════════════════════════════════
+   SAVE
+══════════════════════════════════════════ */
+function salvar(){
+  const lider=document.getElementById('f-lider').value.trim();
+  if(!lider){document.getElementById('f-lider').focus();alert('Preencha o nome do Líder do Huddle.');return;}
+  document.getElementById('bot-info').textContent='✓ Registrado por '+lider+' — '+new Date().toLocaleString('pt-BR');
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+function savePDF(){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.add('open'));
+  setTimeout(()=>window.print(),300);
+}
+
+/* ── Add first participant by default ── */
+addParticipant();
+</script>
+</body>
+</html>
